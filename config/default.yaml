@@ -1,0 +1,57 @@
+# Underwater Robot Control Configuration
+
+# Simulation parameters
+simulation:
+  default_dt: 0.01
+  default_time: 10.0
+  max_simulation_time: 60.0
+  min_dt: 0.001
+  max_dt: 0.1
+
+# Robot parameters
+robot:
+  default_mass: 50.0
+  default_volume: 0.05
+  default_length: 1.0
+  default_width: 0.3
+  default_height: 0.2
+  
+# Control parameters
+control:
+  pid:
+    default_kp: [2.0, 2.0, 2.0, 1.0, 1.0, 1.0]
+    default_ki: [0.5, 0.5, 0.5, 0.1, 0.1, 0.1]
+    default_kd: [1.0, 1.0, 1.0, 0.5, 0.5, 0.5]
+    max_output: 1.0
+    min_output: -1.0
+  
+  mpc:
+    horizon: 10
+    dt: 0.1
+    max_iterations: 100
+    tolerance: 1e-6
+
+# Safety limits
+safety:
+  max_depth: 100.0
+  min_depth: 0.1
+  max_velocity: 2.0
+  max_angular_velocity: 1.0
+  max_roll_angle: 0.785  # 45 degrees
+  max_pitch_angle: 0.785  # 45 degrees
+  max_thruster_force: 100.0
+  max_thruster_torque: 50.0
+
+# Evaluation metrics
+evaluation:
+  position_tolerance: 0.1
+  orientation_tolerance: 0.1
+  velocity_tolerance: 0.05
+  angular_velocity_tolerance: 0.05
+
+# Visualization
+visualization:
+  figure_size: [12, 8]
+  dpi: 300
+  save_format: png
+  show_plots: true

@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.10, 3.11, 3.12]
+
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest pytest-cov
+    
+    - name: Lint with ruff
+      run: |
+        pip install ruff
+        ruff check src/ tests/
+    
+    - name: Type check with mypy
+      run: |
+        pip install mypy types-numpy types-scipy
+        mypy src/ --ignore-missing-imports
+    
+    - name: Test with pytest
+      run: |
+        pytest tests/ --cov=src --cov-report=xml --cov-report=html
+    
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+
+  simulation-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python 3.10
+      uses: actions/setup-python@v4
+      with:
+        python-version: 3.10
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Run basic simulation test
+      run: |
+        python -c "
+        from src.underwater_robot_control import UnderwaterRobotSimulation
+        import numpy as np
+        
+        # Test PID controller
+        sim = UnderwaterRobotSimulation(controller_type='pid', simulation_time=1.0, dt=0.01, seed=42)
+        sim_time, metrics = sim.run_simulation()
+        
+        # Basic assertions
+        assert sim_time > 0
+        assert len(metrics) > 0
+        assert 'position_rmse' in metrics
+        assert 'total_energy' in metrics
+        
+        print('Basic simulation test passed!')
+        "
